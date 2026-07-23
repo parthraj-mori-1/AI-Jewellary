@@ -1,0 +1,129 @@
+.resource-breakdown {
+  width: 100%;
+}
+
+.resource-breakdown__title {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--text-h);
+  margin: 0 0 16px;
+}
+
+.resource-breakdown--empty {
+  text-align: center;
+  padding: 32px;
+  color: var(--text);
+}
+
+.resource-breakdown__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.resource-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  background: var(--bg);
+  transition: box-shadow 0.2s;
+}
+
+.resource-card:hover {
+  box-shadow: var(--shadow);
+}
+
+.resource-card--unidentified {
+  border-color: var(--confidence-low, #ef4444);
+  border-style: dashed;
+}
+
+.resource-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.resource-card__name {
+  font-weight: 500;
+  color: var(--text-h);
+  font-size: 16px;
+}
+
+.resource-card__type {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text);
+  background: var(--code-bg);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.resource-card__confidence {
+  margin-bottom: 12px;
+}
+
+.resource-card__confidence-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.resource-card__confidence-bar {
+  width: 100%;
+  height: 6px;
+  background: var(--code-bg);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.resource-card__confidence-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+.resource-card__estimate {
+  font-size: 14px;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+
+.resource-card__unidentified {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.resource-card__unidentified-badge {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--confidence-low, #ef4444);
+  background: rgba(239, 68, 68, 0.1);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.resource-card__specify-btn {
+  font-size: 13px;
+  padding: 6px 12px;
+  border: 1px solid var(--accent-border);
+  border-radius: 6px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  cursor: pointer;
+  font-family: var(--sans);
+  transition: background 0.2s;
+}
+
+.resource-card__specify-btn:hover {
+  background: var(--accent);
+  color: #fff;
+}

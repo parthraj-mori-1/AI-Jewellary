@@ -1,0 +1,189 @@
+/* ===== TryOn Tab — Premium Styling ===== */
+
+.tryon-tab__selected-jewelry {
+  margin-bottom: 32px;
+}
+
+.tryon-tab__subtitle {
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: var(--color-text);
+  margin: 0 0 12px;
+}
+
+.tryon-tab__jewelry-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px;
+  background: var(--color-white);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.tryon-tab__jewelry-image {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--color-gold-border);
+  box-shadow: var(--shadow-gold);
+}
+
+.tryon-tab__jewelry-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tryon-tab__jewelry-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  background: var(--color-gold-bg);
+  color: var(--color-gold);
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-gold-border);
+  width: fit-content;
+}
+
+.tryon-tab__jewelry-hint {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.tryon-tab__content {
+  background: var(--color-white);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  box-shadow: var(--shadow-sm);
+}
+
+/* PhotoUpload overrides for better look */
+.tryon-tab__content .photo-upload h3 {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 500;
+  margin: 0 0 4px;
+}
+
+.tryon-tab__content .photo-upload > p {
+  color: var(--color-text-muted);
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+.tryon-tab__content .photo-upload__dropzone {
+  border: 2px dashed var(--color-gold-border);
+  border-radius: var(--radius-xl);
+  padding: 48px 32px;
+  text-align: center;
+  cursor: pointer;
+  background: var(--color-cream);
+  transition: all 200ms ease;
+  margin-bottom: 20px;
+}
+
+.tryon-tab__content .photo-upload__dropzone:hover,
+.tryon-tab__content .photo-upload__dropzone--active {
+  border-color: var(--color-gold);
+  background: var(--color-gold-bg);
+  box-shadow: var(--shadow-gold);
+}
+
+.tryon-tab__content .photo-upload__placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-secondary);
+}
+
+.tryon-tab__content .photo-upload__icon {
+  font-size: 2rem;
+  opacity: 0.6;
+}
+
+.tryon-tab__content .photo-upload__hint {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.tryon-tab__content .photo-upload__preview {
+  max-width: 280px;
+  max-height: 280px;
+  border-radius: var(--radius-lg);
+  object-fit: cover;
+  border: 1px solid var(--color-border-light);
+  box-shadow: var(--shadow-md);
+}
+
+.tryon-tab__content .photo-upload__submit {
+  padding: 14px 28px;
+  background: var(--color-gold);
+  color: white;
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 200ms ease;
+  box-shadow: var(--shadow-sm);
+}
+
+.tryon-tab__content .photo-upload__submit:hover:not(:disabled) {
+  background: #B47D04;
+  box-shadow: var(--shadow-gold);
+  transform: translateY(-1px);
+}
+
+.tryon-tab__content .photo-upload__submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.tryon-tab__content .photo-upload__error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 16px;
+  background: rgba(220, 38, 38, 0.05);
+  border: 1px solid rgba(220, 38, 38, 0.15);
+  border-radius: var(--radius-md);
+  color: #DC2626;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.tryon-tab__content .photo-upload__reuse-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.tryon-tab__content .photo-upload__reuse-toggle input[type="checkbox"] {
+  accent-color: var(--color-gold);
+}
+
+.tryon-tab__content .photo-upload__input {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .tryon-tab__jewelry-card {
+    flex-direction: column;
+    text-align: center;
+  }
+}

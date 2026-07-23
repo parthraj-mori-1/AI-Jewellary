@@ -1,0 +1,42 @@
+.currency-toggle {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.currency-toggle__btn {
+  padding: 8px 16px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  font-family: var(--sans);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.currency-toggle__btn:first-child {
+  border-right: 1px solid var(--border);
+}
+
+.currency-toggle__btn--active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.currency-toggle__btn:hover:not(:disabled):not(.currency-toggle__btn--active) {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.currency-toggle__btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.currency-toggle__btn:focus-visible {
+  outline: 2px solid var(--accent-border);
+  outline-offset: -2px;
+}

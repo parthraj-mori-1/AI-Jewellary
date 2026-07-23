@@ -1,0 +1,214 @@
+/* ==========================================================================
+   SessionHistory — Compact card list with luxury styling
+   ========================================================================== */
+
+.session-history {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* Info Bar */
+.session-history__info-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 12px;
+}
+
+.session-history__count {
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.session-history__expiry-badge {
+  color: #ca8a04;
+  font-weight: 600;
+  background: #fef3c7;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+}
+
+/* Alerts */
+.session-history__alert {
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.session-history__alert--expired {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+  border: 1px solid rgba(220, 38, 38, 0.1);
+}
+
+.session-history__alert--limit {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid rgba(146, 64, 14, 0.1);
+}
+
+/* Empty */
+.session-history__empty {
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  padding: 24px 12px;
+}
+
+/* Scrollable List */
+.session-history__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  flex: 1;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-border-light);
+}
+
+/* Session Card */
+.session-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  transition: all var(--transition-base);
+}
+
+.session-card:hover {
+  border-color: var(--color-gold-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.session-card--selected {
+  border-color: var(--color-gold);
+  background: var(--color-gold-bg);
+}
+
+/* Thumbnail */
+.session-card__thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--color-cream);
+}
+
+/* Info */
+.session-card__info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.session-card__badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  display: inline-block;
+  width: fit-content;
+}
+
+.session-card__badge--design {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.session-card__badge--material {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.session-card__badge--accessory {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.session-card__badge--resource {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.session-card__badge--tryon {
+  background: #fce7f3;
+  color: #9d174d;
+}
+
+.session-card__time {
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
+/* Actions */
+.session-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.session-card__selected-badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-gold);
+  padding: 4px 8px;
+  background: var(--color-gold-bg);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-gold-border);
+  white-space: nowrap;
+}
+
+.session-card__btn {
+  padding: 5px 10px;
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-base);
+}
+
+.session-card__btn--select {
+  background: var(--color-gold);
+  color: var(--color-white);
+}
+
+.session-card__btn--select:hover {
+  background: #B47D04;
+}
+
+.session-card__btn--delete {
+  background: transparent;
+  color: var(--color-text-muted);
+  padding: 5px 7px;
+}
+
+.session-card__btn--delete:hover {
+  color: var(--color-danger);
+  background: var(--color-danger-bg);
+}
+
+.session-card__btn--unselect {
+  background: var(--color-gold-bg);
+  color: var(--color-gold);
+  border: 1px solid var(--color-gold-border);
+  font-weight: 600;
+}
+
+.session-card__btn--unselect:hover {
+  background: transparent;
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+}

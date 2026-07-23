@@ -1,0 +1,106 @@
+.manual-resource-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.manual-resource-modal {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: var(--shadow);
+}
+
+.manual-resource-modal__title {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--text-h);
+  margin: 0 0 20px;
+}
+
+.manual-resource-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.manual-resource-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.manual-resource-form__field label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-h);
+}
+
+.manual-resource-form__field input,
+.manual-resource-form__field select {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text-h);
+  transition: border-color 0.2s;
+}
+
+.manual-resource-form__field input:focus,
+.manual-resource-form__field select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.manual-resource-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.manual-resource-form__cancel-btn {
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: 14px;
+}
+
+.manual-resource-form__cancel-btn:hover {
+  background: var(--code-bg);
+}
+
+.manual-resource-form__submit-btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  transition: opacity 0.2s;
+}
+
+.manual-resource-form__submit-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.manual-resource-form__submit-btn:hover:not(:disabled) {
+  opacity: 0.9;
+}
