@@ -1,4 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+
+const BASE = "/jewelry";
 import { AuthProvider } from "./components/auth/AuthProvider";
 import { useAuth } from "./hooks/useAuth";
 import { WorkflowPage } from "./pages/WorkflowPage";
@@ -124,7 +126,7 @@ function AppRoutes() {
 
 function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={BASE}>
       <AuthProvider>
         <AppRoutes />
       </AuthProvider>
