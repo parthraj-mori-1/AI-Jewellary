@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, useEffect } from "react";
 import { useDesignSession } from "../../hooks/useDesignSession";
 import { toS3Url } from "../../utils/s3url";
 import api from "../../services/api";
@@ -13,7 +13,10 @@ import type {
 import { Currency as CurrencyEnum } from "../../types";
 
 export function ResourceCostTab() {
-  const { session } = useDesignSession();
+  const { session, refresh } = useDesignSession();
+
+  // Refresh session when tab becomes visible
+  useEffect(() => { refresh(); }, []);
 
   // Selected designs from session
   const selectedDesigns = useMemo<SessionItem[]>(() => {
