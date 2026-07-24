@@ -31,7 +31,22 @@ export function ResourceCostTab() {
 
   // Local editable quantities (keyed by resource name)
   const [editQuantities, setEditQuantities] = useState<Record<string, number>>({});
+  const [editPrices, setEditPrices] = useState<Record<string, number>>({});
   const debounceRefs = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+
+  // Additional cost components (jewelry industry standard)
+  const [makingChargesPercent, setMakingChargesPercent] = useState<number>(12);
+  const [otherCharges, setOtherCharges] = useState<number>(500);
+  const [gstPercent, setGstPercent] = useState<number>(3);
+  const [finalPriceBreakdown, setFinalPriceBreakdown] = useState<{
+    metalValue: number;
+    stoneCost: number;
+    makingCharges: number;
+    otherCharges: number;
+    subtotal: number;
+    gst: number;
+    finalPrice: number;
+  } | null>(null);
 
   const handleIdentifyResources = useCallback(async (designItemId: string) => {
     setActiveDesignId(designItemId);
@@ -144,61 +159,96 @@ export function ResourceCostTab() {
 
     // Update local subtotal immediately
     if (costData) {
+      const price = editPrices[resourceName] ?? costData.resources.find(r => r.resource_name === resourceName)?.price_per_unit ?? 0;
       const updatedResources = costData.resources.map((r) =>
         r.resource_name === resourceName
-          ? { ...r, quantity: newQuantity, subtotal: newQuantity * r.price_per_unit }
+          ? { ...r, quantity: newQuantity, subtotal: newQuantity * price }
           : r
       );
-      const newTotal = updatedResources.reduce((sum, r) => sum + r.subtotal, 0);
+      const newTotal = updatedResources.reduce((sum, r) => sum + (r.price_available ? r.subtotal : 0), 0);
       setCostData({ ...costData, resources: updatedResources, total_estimated_cost: newTotal });
     }
+  }, [costData, editPrices]);
 
-    // Debounce API call
-    if (debounceRefs.current[resourceName]) {
-      clearTimeout(debounceRefs.current[resourceName]);
+  const handlePriceChange = useCallback((resourceName: string, newPrice: number) => {
+    setEditPrices((prev) => ({ ...prev, [resourceName]: newPrice }));
+
+    // Update local subtotal immediately
+    if (costData) {
+      const quantity = editQuantities[resourceName] ?? costData.resources.find(r => r.resource_name === resourceName)?.quantity ?? 0;
+      const updatedResources = costData.resources.map((r) =>
+        r.resource_name === resourceName
+          ? { ...r, price_per_unit: newPrice, subtotal: quantity * newPrice, price_available: true }
+          : r
+      );
+      const newTotal = updatedResources.reduce((sum, r) => sum + (r.price_available ? r.subtotal : 0), 0);
+      setCostData({ ...costData, resources: updatedResources, total_estimated_cost: newTotal });
     }
-    debounceRefs.current[resourceName] = setTimeout(async () => {
-      if (!activeDesignId) return;
-      try {
-        const item = selectedDesigns.find((d) => d.item_id === activeDesignId);
-        const imageId = (item?.metadata?.image_id as string) || activeDesignId;
+  }, [costData, editQuantities]);
 
-        const response = await api.put<CostEstimationResponse>("/cost/adjust", {
-          design_image_id: imageId,
-          resource_name: resourceName,
-          new_quantity: newQuantity,
-          currency,
-        });
-        setCostData(response.data);
-      } catch {
-        // Keep local data on failure
-      }
-    }, 800);
-  }, [activeDesignId, costData, currency, selectedDesigns]);
+  const handleAddMaterial = useCallback(() => {
+    if (!costData) return;
+    const name = prompt("Enter material name (e.g., Ruby, White Gold, Emerald):");
+    if (!name?.trim()) return;
 
-  const handleQuantityBlur = useCallback((resourceName: string) => {
-    // Clear debounce and fire immediately
-    if (debounceRefs.current[resourceName]) {
-      clearTimeout(debounceRefs.current[resourceName]);
-    }
-    if (!activeDesignId) return;
-    const quantity = editQuantities[resourceName];
-    if (quantity == null) return;
+    const type = prompt("Enter type: metal, gemstone, or diamond") || "metal";
+    const unit = type === "metal" ? "gram" : "carat";
 
-    const item = selectedDesigns.find((d) => d.item_id === activeDesignId);
-    const imageId = (item?.metadata?.image_id as string) || activeDesignId;
+    const newResource: CostEstimate = {
+      resource_name: name.trim(),
+      resource_type: type as "metal" | "gemstone" | "diamond",
+      quantity: 1,
+      unit,
+      price_per_unit: 0,
+      subtotal: 0,
+      price_available: true,
+    };
 
-    api.put<CostEstimationResponse>("/cost/adjust", {
-      design_image_id: imageId,
-      resource_name: resourceName,
-      new_quantity: quantity,
-      currency,
-    }).then((response) => {
-      setCostData(response.data);
-    }).catch(() => {
-      // Keep local data
+    const updatedResources = [...costData.resources, newResource];
+    setCostData({ ...costData, resources: updatedResources });
+    setEditQuantities((prev) => ({ ...prev, [name.trim()]: 1 }));
+    setEditPrices((prev) => ({ ...prev, [name.trim()]: 0 }));
+  }, [costData]);
+
+  const handleRecalculate = useCallback(() => {
+    if (!costData) return;
+
+    // Calculate metal value (sum of metal subtotals)
+    const metalValue = costData.resources
+      .filter((r) => r.resource_type === "metal")
+      .reduce((sum, r) => sum + r.subtotal, 0);
+
+    // Calculate stone cost (sum of gemstone + diamond subtotals)
+    const stoneCost = costData.resources
+      .filter((r) => r.resource_type === "gemstone" || r.resource_type === "diamond")
+      .reduce((sum, r) => sum + r.subtotal, 0);
+
+    // Making charges (% of metal value)
+    const makingCharges = metalValue * (makingChargesPercent / 100);
+
+    // Subtotal before tax
+    const subtotal = metalValue + stoneCost + makingCharges + otherCharges;
+
+    // GST
+    const gst = subtotal * (gstPercent / 100);
+
+    // Final price
+    const finalPrice = subtotal + gst;
+
+    setFinalPriceBreakdown({
+      metalValue: Math.round(metalValue * 100) / 100,
+      stoneCost: Math.round(stoneCost * 100) / 100,
+      makingCharges: Math.round(makingCharges * 100) / 100,
+      otherCharges,
+      subtotal: Math.round(subtotal * 100) / 100,
+      gst: Math.round(gst * 100) / 100,
+      finalPrice: Math.round(finalPrice * 100) / 100,
     });
-  }, [activeDesignId, editQuantities, currency, selectedDesigns]);
+  }, [costData, makingChargesPercent, otherCharges, gstPercent]);
+
+  const handleQuantityBlur = useCallback((_resourceName: string) => {
+    // No-op: calculations are done locally on change
+  }, []);
 
   const formatPrice = (amount: number): string => {
     if (currency === CurrencyEnum.INR) {
@@ -337,10 +387,15 @@ export function ResourceCostTab() {
                       <span className="resource-cost-table__unit">{resource.unit}</span>
                     </td>
                     <td className="resource-cost-table__price">
-                      {resource.price_available
-                        ? formatPrice(resource.price_per_unit)
-                        : <span className="resource-cost-table__unavailable">N/A</span>
-                      }
+                      <input
+                        type="number"
+                        className="resource-cost-table__quantity-input"
+                        value={editPrices[resource.resource_name] ?? resource.price_per_unit}
+                        onChange={(e) => handlePriceChange(resource.resource_name, parseFloat(e.target.value) || 0)}
+                        min={0}
+                        step={0.01}
+                        aria-label={`Price per unit for ${resource.resource_name}`}
+                      />
                     </td>
                     <td className="resource-cost-table__subtotal">{formatPrice(resource.subtotal)}</td>
                   </tr>
@@ -348,11 +403,113 @@ export function ResourceCostTab() {
               </tbody>
               <tfoot>
                 <tr className="resource-cost-table__total-row">
-                  <td colSpan={4}>Total Estimated Cost</td>
+                  <td colSpan={4}>Materials Subtotal</td>
                   <td className="resource-cost-table__total">{formatPrice(costData.total_estimated_cost)}</td>
                 </tr>
               </tfoot>
             </table>
+          </div>
+
+          {/* Add Material button */}
+          <button
+            type="button"
+            className="resource-cost-tab__add-btn"
+            onClick={handleAddMaterial}
+          >
+            + Add Material
+          </button>
+
+          {/* Full Pricing Breakdown Section */}
+          <div className="pricing-breakdown">
+            <h3 className="pricing-breakdown__title">Final Price Calculation</h3>
+            <p className="pricing-breakdown__formula">
+              Final Price = Metal Value + Making Charges + Stone Cost + Other Charges + GST
+            </p>
+
+            <div className="pricing-breakdown__inputs">
+              <div className="pricing-breakdown__field">
+                <label>Making Charges (%)</label>
+                <input
+                  type="number"
+                  value={makingChargesPercent}
+                  onChange={(e) => setMakingChargesPercent(parseFloat(e.target.value) || 0)}
+                  min={0}
+                  max={100}
+                  step={0.5}
+                />
+                <span className="pricing-breakdown__hint">% of metal value</span>
+              </div>
+
+              <div className="pricing-breakdown__field">
+                <label>Other Charges ({currency === "INR" ? "₹" : "$"})</label>
+                <input
+                  type="number"
+                  value={otherCharges}
+                  onChange={(e) => setOtherCharges(parseFloat(e.target.value) || 0)}
+                  min={0}
+                  step={100}
+                />
+                <span className="pricing-breakdown__hint">Hallmarking, packaging, etc.</span>
+              </div>
+
+              <div className="pricing-breakdown__field">
+                <label>GST (%)</label>
+                <input
+                  type="number"
+                  value={gstPercent}
+                  onChange={(e) => setGstPercent(parseFloat(e.target.value) || 0)}
+                  min={0}
+                  max={28}
+                  step={0.5}
+                />
+                <span className="pricing-breakdown__hint">3% on gold/silver in India</span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="pricing-breakdown__recalculate"
+              onClick={handleRecalculate}
+            >
+              Recalculate Final Price
+            </button>
+
+            {finalPriceBreakdown && (
+              <div className="pricing-breakdown__result">
+                <table className="pricing-breakdown__table">
+                  <tbody>
+                    <tr>
+                      <td>Metal Value</td>
+                      <td>{formatPrice(finalPriceBreakdown.metalValue)}</td>
+                    </tr>
+                    <tr>
+                      <td>Making Charges ({makingChargesPercent}%)</td>
+                      <td>{formatPrice(finalPriceBreakdown.makingCharges)}</td>
+                    </tr>
+                    <tr>
+                      <td>Stone Cost</td>
+                      <td>{formatPrice(finalPriceBreakdown.stoneCost)}</td>
+                    </tr>
+                    <tr>
+                      <td>Other Charges</td>
+                      <td>{formatPrice(finalPriceBreakdown.otherCharges)}</td>
+                    </tr>
+                    <tr className="pricing-breakdown__subtotal-row">
+                      <td>Subtotal</td>
+                      <td>{formatPrice(finalPriceBreakdown.subtotal)}</td>
+                    </tr>
+                    <tr>
+                      <td>GST ({gstPercent}%)</td>
+                      <td>{formatPrice(finalPriceBreakdown.gst)}</td>
+                    </tr>
+                    <tr className="pricing-breakdown__final-row">
+                      <td>Final Price</td>
+                      <td>{formatPrice(finalPriceBreakdown.finalPrice)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
 
           {/* Price freshness indicator */}

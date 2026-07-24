@@ -59,21 +59,47 @@ function CallbackRoute() {
 }
 
 /**
- * LoginRoute — just redirects to Cognito Hosted UI.
+ * LoginRoute — shows a login button instead of auto-redirecting.
+ * This prevents infinite loops after logout.
  */
 function LoginRoute() {
-  const { isAuthenticated, login } = useAuth();
+  const { isAuthenticated, isLoading, login } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="app-loading">
+        <div className="app-loading__spinner" aria-label="Loading" />
+        <p>Loading...</p>
+      </div>
+    );
+  }
 
   if (isAuthenticated) {
     return <Navigate to="/" replace />;
   }
 
-  // Auto-redirect to Cognito
-  login();
+  // Show a login button instead of auto-redirecting (prevents loop after logout)
   return (
     <div className="app-loading">
-      <div className="app-loading__spinner" aria-label="Redirecting to login" />
-      <p>Redirecting to login...</p>
+      <h1 style={{ fontFamily: "var(--font-heading)", fontSize: "2rem", marginBottom: "8px" }}>
+        💎 AI Jewelry Design Assistant
+      </h1>
+      <p style={{ color: "#78716C", marginBottom: "24px" }}>Sign in to continue</p>
+      <button
+        onClick={login}
+        style={{
+          padding: "14px 32px",
+          background: "#CA8A04",
+          color: "#fff",
+          border: "none",
+          borderRadius: "8px",
+          fontSize: "15px",
+          fontWeight: 600,
+          cursor: "pointer",
+        }}
+      >
+        Sign In with AWS
+      </button>
     </div>
   );
 }
