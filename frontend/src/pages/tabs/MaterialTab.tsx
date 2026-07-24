@@ -13,7 +13,7 @@ export function MaterialTab({ selectedDesign, onRefreshSession }: MaterialTabPro
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [versionHistory, setVersionHistory] = useState<VersionHistoryEntry[]>([]);
   // Track all image URLs by ID for version history thumbnails
-  const [imageUrlMap, setImageUrlMap] = useState<Record<string, string>>({});
+  const [, setImageUrlMap] = useState<Record<string, string>>({});
 
   const handleMaterialChange = useCallback(
     async (response: MaterialChangeResponse) => {

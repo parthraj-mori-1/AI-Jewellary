@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo, useRef } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { useDesignSession } from "../../hooks/useDesignSession";
 import { toS3Url } from "../../utils/s3url";
 import api from "../../services/api";
@@ -32,7 +32,6 @@ export function ResourceCostTab() {
   // Local editable quantities (keyed by resource name)
   const [editQuantities, setEditQuantities] = useState<Record<string, number>>({});
   const [editPrices, setEditPrices] = useState<Record<string, number>>({});
-  const debounceRefs = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
 
   // Additional cost components (jewelry industry standard)
   const [makingChargesPercent, setMakingChargesPercent] = useState<number>(12);
@@ -70,10 +69,9 @@ export function ResourceCostTab() {
       setResources(identifiedResources);
 
       // Fetch live prices
-      const priceResponse = await api.get<Record<string, { price_per_gram_inr: number; price_per_gram_usd: number }>>("/cost/prices");
+      await api.get<Record<string, { price_per_gram_inr: number; price_per_gram_usd: number }>>("/cost/prices");
 
-      // Build cost data locally from resources + live prices
-      const prices = priceResponse.data;
+      // Build cost data locally from resources
       const costResources: CostEstimate[] = identifiedResources.map((r) => {
         const quantity = r.type === "metal"
           ? (r.estimated_weight_grams ? (r.estimated_weight_grams[0] + r.estimated_weight_grams[1]) / 2 : 0)
