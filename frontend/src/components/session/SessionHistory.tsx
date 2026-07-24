@@ -10,6 +10,7 @@ export interface SessionHistoryProps {
   isAtItemLimit: boolean;
   onSelectItem: (itemId: string) => void;
   onDeleteItem?: (itemId: string) => void;
+  onRefresh?: () => void;
 }
 
 /** Formats remaining time in a human-readable way */
@@ -70,6 +71,7 @@ export function SessionHistory({
   isAtItemLimit,
   onSelectItem,
   onDeleteItem,
+  onRefresh,
 }: SessionHistoryProps) {
   // Filter out internal items
   const visibleItems = useMemo(
@@ -84,11 +86,22 @@ export function SessionHistory({
 
   return (
     <div className="session-history" role="region" aria-label="Session History">
-      {/* Top info bar: item count + expiry */}
+      {/* Top info bar: item count + refresh + expiry */}
       <div className="session-history__info-bar">
         <span className="session-history__count">
           {visibleItems.length}/50 items
         </span>
+        {onRefresh && (
+          <button
+            type="button"
+            className="session-card__btn session-card__btn--select"
+            onClick={onRefresh}
+            title="Refresh session"
+            style={{ padding: "3px 8px", fontSize: "11px" }}
+          >
+            ↻ Refresh
+          </button>
+        )}
         {expiryInfo.isExpiringSoon && !expiryInfo.isExpired && (
           <span className="session-history__expiry-badge" title="Session expiring soon">
             ⏳ {formatRemainingTime(expiryInfo.remainingMs)}

@@ -172,7 +172,13 @@ export function WorkflowPage() {
                       thumbnail_url: toS3Url(item.image_url),
                     })) ?? []
                 }
-                onDesignSelect={handleDesignSelect}
+                onDesignSelect={async (design) => {
+                  handleDesignSelect(design);
+                  try {
+                    await api.post(`/session/select/${design.image_id}`);
+                    await refresh();
+                  } catch { /* ignore */ }
+                }}
               />
             )}
             {activeTab === "resource-cost" && (
@@ -211,6 +217,7 @@ export function WorkflowPage() {
               isAtItemLimit={isAtItemLimit}
               onSelectItem={handleSessionItemSelect}
               onDeleteItem={handleDeleteItem}
+              onRefresh={refresh}
             />
           )}
 

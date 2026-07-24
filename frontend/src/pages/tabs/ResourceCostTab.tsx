@@ -278,7 +278,16 @@ export function ResourceCostTab() {
     <div className="resource-cost-tab">
       <div className="resource-cost-tab__header">
         <h2>Resource & Cost Estimation</h2>
-        <div className="resource-cost-tab__currency-toggle">
+        <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+          <button
+            type="button"
+            className="session-card__btn session-card__btn--select"
+            onClick={() => refresh()}
+            style={{ padding: "6px 12px", fontSize: "12px" }}
+          >
+            ↻ Refresh
+          </button>
+          <div className="resource-cost-tab__currency-toggle">
           <button
             type="button"
             className={`currency-btn ${currency === CurrencyEnum.INR ? "currency-btn--active" : ""}`}
@@ -293,6 +302,7 @@ export function ResourceCostTab() {
           >
             $ USD
           </button>
+        </div>
         </div>
       </div>
 
